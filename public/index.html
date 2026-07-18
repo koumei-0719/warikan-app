@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>割り勘計算アプリ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <h1>割り勘計算アプリ</h1>
+    <p>参加者と金額を入力して、1人あたりの金額を計算します。</p>
+
+    <h2>ログイン</h2>
+
+    <div class="form-group">
+      <label for="userId">ユーザーID</label>
+      <input id="userId" type="text" value="student">
+    </div>
+
+    <div class="form-group">
+      <label for="password">パスワード</label>
+      <input id="password" type="password" value="1234">
+    </div>
+
+    <button id="loginButton">ログイン</button>
+    <p id="message"></p>
+
+    <div class="info">
+      <p>確認用ユーザーID：student</p>
+      <p>確認用パスワード：1234</p>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    const loginButton = document.getElementById("loginButton");
+
+    loginButton.addEventListener("click", async function () {
+      const userId = document.getElementById("userId").value;
+      const password = document.getElementById("password").value;
+
+      try {
+        await callApi("/api/login", {
+          method: "POST",
+          body: JSON.stringify({
+            userId: userId,
+            password: password
+          })
+        });
+
+        location.href = "participants.html";
+      } catch (error) {
+        showMessage("message", error.message);
+      }
+    });
+  </script>
+</body>
+</html>

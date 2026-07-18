@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>金額入力</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <h1>金額入力画面</h1>
+
+    <div class="form-group">
+      <label for="totalAmount">支払総額</label>
+      <input id="totalAmount" type="number" min="1" placeholder="例：12000">
+    </div>
+
+    <h2>参加者ごとの支払額</h2>
+    <p class="small-text">
+      誰かがまとめて支払った場合は、その金額を入力してください。
+      まだ誰も支払っていない場合は全員0円で計算できます。
+    </p>
+
+    <div id="paymentInputs"></div>
+    <p id="message"></p>
+
+    <div class="nav">
+      <a class="button gray" href="participants.html">戻る</a>
+      <button id="calculateButton">計算する</button>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    const names = getParticipantNames();
+    const paymentInputs = document.getElementById("paymentInputs");
+
+    if (names.length === 0) {
+      location.href = "participants.html";
+    }
+
+    for (let i = 0; i < names.length; i++) {
+      const div = document.createElement("div");
+      div.className = "form-group";
+
+      const label = document.createElement("label");
+      label.textContent = names[i] + "さんの支払額";
+
+      const input = document.createElement("input");
+      input.type = "number";
+      input.min = "0";
+      input.value = "0";
+      input.className = "payment";
+
+      div.appendChild(label);
+      div.appendChild(input);
+      paymentInputs.appendChild(div);
+    }
+
+    document.getElementById("calculateButton").addEventListener("click", async function () {
+      const totalAmount = document.getElementById("totalAmount").value;
+      const inputList = document.querySelectorAll(".payment");
+      const payments = [];
+
+      for (let i = 0; i < inputList.length; i++) {
+        payments.push(inputList[i].value);
+      }
+
+      try {
+        await callApi("/api/calculate", {
+          method: "POST",
+          body: JSON.stringify({
+            totalAmount: totalAmount,
+            payments: payments
+          })
+        });
+
+        location.href = "result.html";
+      } catch (error) {
+        showMessage("message", error.message);
+      }
+    });
+  </script>
+</body>
+</html>

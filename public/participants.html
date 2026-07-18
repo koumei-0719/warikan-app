@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>参加者入力</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <h1>参加者入力画面</h1>
+
+    <div class="form-group">
+      <label for="count">参加人数</label>
+      <input id="count" type="number" min="2" max="10" value="3">
+    </div>
+
+    <button id="makeButton">入力欄を作る</button>
+
+    <div id="nameInputs"></div>
+    <p id="message"></p>
+
+    <div class="nav">
+      <a class="button gray" href="index.html">戻る</a>
+      <button id="nextButton">次へ</button>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    const nameInputs = document.getElementById("nameInputs");
+
+    function makeInputs() {
+      const count = Number(document.getElementById("count").value);
+      nameInputs.innerHTML = "";
+
+      if (!Number.isInteger(count) || count < 2 || count > 10) {
+        showMessage("message", "参加人数は2人から10人で入力してください。");
+        return;
+      }
+
+      document.getElementById("message").textContent = "";
+
+      for (let i = 0; i < count; i++) {
+        const div = document.createElement("div");
+        div.className = "form-group";
+
+        const label = document.createElement("label");
+        label.textContent = "参加者" + (i + 1);
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "participant-name";
+        input.placeholder = "例：田中";
+
+        div.appendChild(label);
+        div.appendChild(input);
+        nameInputs.appendChild(div);
+      }
+    }
+
+    document.getElementById("makeButton").addEventListener("click", makeInputs);
+
+    document.getElementById("nextButton").addEventListener("click", async function () {
+      const inputList = document.querySelectorAll(".participant-name");
+      const names = [];
+
+      for (let i = 0; i < inputList.length; i++) {
+        names.push(inputList[i].value.trim());
+      }
+
+      try {
+        await callApi("/api/participants", {
+          method: "POST",
+          body: JSON.stringify({
+            participantNames: names
+          })
+        });
+
+        saveParticipantNames(names);
+        location.href = "amount.html";
+      } catch (error) {
+        showMessage("message", error.message);
+      }
+    });
+
+    makeInputs();
+  </script>
+</body>
+</html>

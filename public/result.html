@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>計算結果</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <h1>計算結果画面</h1>
+
+    <div id="summary" class="result-box"></div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>参加者名</th>
+          <th>負担額</th>
+          <th>支払済み</th>
+          <th>結果</th>
+        </tr>
+      </thead>
+      <tbody id="resultBody"></tbody>
+    </table>
+
+    <p id="message"></p>
+
+    <div class="nav">
+      <a class="button gray" href="amount.html">戻る</a>
+      <a class="button" href="participants.html">もう一度計算</a>
+      <button class="red" onclick="logout()">ログアウト</button>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    async function showResult() {
+      try {
+        const data = await callApi("/api/result");
+        const result = data.result;
+
+        const average = result.paymentAmount.toLocaleString("ja-JP", {
+          maximumFractionDigits: 2
+        });
+
+        document.getElementById("summary").innerHTML =
+          "<p>支払総額：" + result.totalAmount.toLocaleString() + "円</p>" +
+          "<p>参加人数：" + result.participantCount + "人</p>" +
+          "<p>1人あたりの目安：<strong>" + average + "円</strong></p>";
+
+        const resultBody = document.getElementById("resultBody");
+        resultBody.innerHTML = "";
+
+        for (let i = 0; i < result.participants.length; i++) {
+          const person = result.participants[i];
+          const row = document.createElement("tr");
+
+          row.innerHTML =
+            "<td>" + person.name + "</td>" +
+            "<td>" + person.share.toLocaleString() + "円</td>" +
+            "<td>" + person.paid.toLocaleString() + "円</td>" +
+            "<td>" + person.status + "</td>";
+
+          resultBody.appendChild(row);
+        }
+      } catch (error) {
+        showMessage("message", error.message);
+      }
+    }
+
+    showResult();
+  </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "warikan-app",
+  "version": "1.0.0",
+  "description": "割り勘計算Webアプリ",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "express-session": "^1.17.3"
+  }
+}
